@@ -107,7 +107,7 @@ if prompt := st.chat_input("Ask me about your sales..."):
     with st.spinner("Thinking..."):
         try:
             result = client.models.generate_content(
-                model="gemini-flash-latest",
+                model="gemini-4-hydrogen",
                 contents=prompt
             )
             response = result.text or "No response received."
