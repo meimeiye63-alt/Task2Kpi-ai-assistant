@@ -110,8 +110,13 @@ if prompt := st.chat_input("Ask me about your sales..."):
                 contents=prompt
             )
             response = result.text or "No response received."
-        except Exception:
-            response = "Unable to connect to the AI service."
+            except Exception as e:
+            error_code = getattr(e, "code", "Unknown")
+            error_status = getattr(e, "status", "Unknown")
+            response = (
+                f"API Error: {error_code} - {error_status}"
+                f" ({type(e).__name__})"
+            )
 
 
     with st.chat_message("assistant"):
