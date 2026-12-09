@@ -9,7 +9,10 @@ st.set_page_config(
 # title
 st.title("E-Commerce KPI Dashboard")
 # read data
-df = pd.read_csv("orders.csv")
+from pathlib import Path
+
+df = pd.read_csv(Path(__file__).parent / "orders.csv")
+
 
 # region filter
 regions = ["All Regions"] + sorted(df["region"].unique().tolist())
