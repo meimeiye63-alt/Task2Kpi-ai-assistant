@@ -75,34 +75,35 @@ st.subheader("Yesterday's Revenue by Product Category")
 st.bar_chart(category_revenue)
 
 # ai
+# AI Assistant
 client = genai.Client(
     api_key=st.secrets["GEMINI_API_KEY"]
 )
-st.divider() # 分割线
+
+st.divider()
 st.subheader("AI Business Assistant")
 st.write("Ask questions about your sales data.")
 
-# initial chat history
+# Initialize chat history
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# chat history
+# Display chat history
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-# input
+# Chat input
 if prompt := st.chat_input("Ask me about your sales..."):
 
-    # Save and display user message
     st.session_state.messages.append(
         {"role": "user", "content": prompt}
-    ) # 展示用户信息
+    )
 
     with st.chat_message("user"):
         st.markdown(prompt)
 
-      # Generate AI response
+    # Generate AI response
     with st.spinner("Thinking..."):
         try:
             result = client.models.generate_content(
@@ -110,7 +111,8 @@ if prompt := st.chat_input("Ask me about your sales..."):
                 contents=prompt
             )
             response = result.text or "No response received."
-            except Exception as e:
+
+        except Exception as e:
             error_code = getattr(e, "code", "Unknown")
             error_status = getattr(e, "status", "Unknown")
             response = (
@@ -118,11 +120,13 @@ if prompt := st.chat_input("Ask me about your sales..."):
                 f" ({type(e).__name__})"
             )
 
-
     with st.chat_message("assistant"):
-        st.markdown(response) # 展示助手信息
+        st.markdown(response)
 
-    # save assistant response
+    st.session_state.messages.append(
+        {"role": "assistant", "content": response}
+    )
+
     st.session_state.messages.append(
         {"role": "assistant", "content": response}
     )
