@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+from google import genai
 
 # page
 st.set_page_config(
@@ -74,6 +75,9 @@ st.subheader("Yesterday's Revenue by Product Category")
 st.bar_chart(category_revenue)
 
 # ai
+client = genai.Client(
+    api_key=st.secrets["GEMINI_API_KEY"]
+)
 st.divider() # 分割线
 st.subheader("AI Business Assistant")
 st.write("Ask questions about your sales data.")
@@ -98,8 +102,17 @@ if prompt := st.chat_input("Ask me about your sales..."):
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    # temporary assistant response
-    response = "Hello! I am your AI Business Assistant."
+      # Generate AI response
+    with st.spinner("Thinking..."):
+        try:
+            result = client.models.generate_content(
+                model="gemini-flash-latest",
+                contents=prompt
+            )
+            response = result.text or "No response received."
+        except Exception:
+            response = "Unable to connect to the AI service."
+
 
     with st.chat_message("assistant"):
         st.markdown(response) # 展示助手信息
