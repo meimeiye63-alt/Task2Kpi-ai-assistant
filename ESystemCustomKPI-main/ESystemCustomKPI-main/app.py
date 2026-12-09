@@ -73,3 +73,39 @@ category_revenue = yesterday.groupby("category")["revenue"].sum() # 每个类别
 st.subheader("Yesterday's Revenue by Product Category")
 st.bar_chart(category_revenue)
 
+# ai
+st.divider() # 分割线
+st.subheader("AI Business Assistant")
+st.write("Ask questions about your sales data.")
+
+# initial chat history
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+# chat history
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+# input
+if prompt := st.chat_input("Ask me about your sales..."):
+
+    # Save and display user message
+    st.session_state.messages.append(
+        {"role": "user", "content": prompt}
+    ) # 展示用户信息
+
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    # temporary assistant response
+    response = "Hello! I am your AI Business Assistant."
+
+    with st.chat_message("assistant"):
+        st.markdown(response) # 展示助手信息
+
+    # save assistant response
+    st.session_state.messages.append(
+        {"role": "assistant", "content": response}
+    )
+# append 将新消息添加到历史
