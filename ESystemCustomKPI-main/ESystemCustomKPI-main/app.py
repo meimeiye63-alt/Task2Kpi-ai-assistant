@@ -1,0 +1,72 @@
+import streamlit as st
+import pandas as pd
+
+# page
+st.set_page_config(
+    page_title="E-Commerce KPI Dashboard",
+    layout="wide")
+
+# title
+st.title("E-Commerce KPI Dashboard")
+# read data
+df = pd.read_csv("orders.csv")
+
+# region filter
+regions = ["All Regions"] + sorted(df["region"].unique().tolist())
+# uni获取所有不同地区
+# toli change region --> table
+# sorted 按字母排列
+
+selected_region = st.selectbox("Select Region", regions)
+# sele 下拉
+
+
+# data by selected region
+if selected_region != "All Regions":
+    df = df[df["region"] == selected_region].copy()
+
+
+# Select yesterday order
+yesterday = df[df["days_ago"] == 0]
+# - 0 yesterday, 1 the day before yesterday
+
+# calculate KPIs
+total_revenue = yesterday["revenue"].sum()
+number_of_orders = yesterday["order_id"].nunique()
+
+average_order_value = (
+    total_revenue / number_of_orders
+    if number_of_orders > 0 else 0
+)
+# nunique() count different order
+
+# display
+st.subheader("Yesterday's Performance")
+
+col1, col2, col3 = st.columns(3)
+# 三个并排的数据
+
+col1.metric("Total Revenue", f"€{total_revenue:,.2f}")
+col2.metric("Number of Orders", number_of_orders)
+col3.metric("Average Order Value", f"€{average_order_value:,.2f}")
+
+# today date
+df["date"] = (
+    pd.Timestamp.now(tz="Europe/Berlin").normalize().tz_localize(None) #current time norma将时间归零
+    - pd.to_timedelta(df["days_ago"] + 1, unit="D") # pd 将天数转化为时间差
+)
+
+# calculate daily revenue
+daily_revenue = df.groupby("date")["revenue"].sum() # gro按日期对订单分组
+
+# line chart
+st.subheader("Daily Revenue - Last 30 Days")
+st.line_chart(daily_revenue)
+
+# calculate revenue by product category
+category_revenue = yesterday.groupby("category")["revenue"].sum() # 每个类别的销售总额
+
+# bar chart
+st.subheader("Yesterday's Revenue by Product Category")
+st.bar_chart(category_revenue)
+
