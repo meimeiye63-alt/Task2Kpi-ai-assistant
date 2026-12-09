@@ -74,7 +74,57 @@ category_revenue = yesterday.groupby("category")["revenue"].sum() # 每个类别
 st.subheader("Yesterday's Revenue by Product Category")
 st.bar_chart(category_revenue)
 
-# ai
+# repare sales data for AI
+ai_df = pd.read_csv(Path(__file__).parent / "orders.csv")
+
+# convert relative days into dates
+ai_today = pd.Timestamp.now(
+    tz="Europe/Berlin"
+).normalize().tz_localize(None)
+
+ai_df["date"] = ai_today - pd.to_timedelta(
+    ai_df["days_ago"] + 1, unit="D"
+)
+
+# a sales data by date, region and category
+sales_summary = ai_df.groupby(
+    ["date", "region", "category"]
+)["revenue"].sum().round(2).reset_index()
+
+# convert sales data into text
+data_context = sales_summary.to_csv(index=False)
+# AI instructions
+system_prompt = f"""
+You are an AI business assistant for an e-commerce store.
+
+Today's date is {ai_today.date()}.
+All revenue values are in euros (EUR).
+
+Use the sales data provided below to answer questions.
+
+You can analyze:
+- Revenue over the last 30 days
+- Revenue over the last 7 days
+- Revenue during the previous calendar week
+- Revenue by product category
+- Revenue by region
+- Combinations of time periods, categories and regions
+
+Rules:
+- Only use the provided sales data.
+- Never invent revenue figures.
+- Clearly state the selected time period.
+- Round monetary values to two decimal places.
+- Present breakdowns using Markdown tables.
+- If the requested data is unavailable, explain this.
+- Last week means the previous Monday to Sunday.
+- Exclude today from rolling historical periods.
+
+Sales data:
+{data_context}
+"""
+
+
 # AI Assistant
 client = genai.Client(
     api_key=st.secrets["GEMINI_API_KEY"]
@@ -107,9 +157,12 @@ if prompt := st.chat_input("Ask me about your sales..."):
     with st.spinner("Thinking..."):
         try:
             result = client.models.generate_content(
-                model="gemini-4-hydrogen",
-                contents=prompt
-            )
+    model="gemini-4-hydrogen",
+    contents=prompt,
+    config={
+        "system_instruction": system_prompt
+    }
+)
             response = result.text or "No response received."
 
         except Exception as e:
